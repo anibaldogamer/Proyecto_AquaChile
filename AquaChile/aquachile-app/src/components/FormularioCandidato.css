@@ -240,3 +240,5 @@
     width: 100%;
   }
 }
+.public-offer-selected-summary { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding: 12px; color: #60798b; background: #f5f8fa; border: 1px solid #e0e8ed; border-radius: 6px; font-size: 11px; line-height: 1.55; }
+.public-offer-selected-summary strong { color: #17445f; font-size: 13px; }

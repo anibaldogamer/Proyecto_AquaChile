@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface ResponsableRepository extends JpaRepository<Responsable, Long> {
 
     Optional<Responsable> findByCorreoIgnoreCase(String correo);
+
+    java.util.List<Responsable> findByRol_NombreIgnoreCaseAndActivoTrue(String rolNombre);
 }

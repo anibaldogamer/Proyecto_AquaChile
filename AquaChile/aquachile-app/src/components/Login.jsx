@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authService } from '../services/apiService';
 import './Login.css';
 
 function Login() {
@@ -17,28 +18,15 @@ function Login() {
     setCargando(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-        body: JSON.stringify({ correo, password }),
-      });
-
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error('Correo o contraseña incorrectos.');
-        }
-
-        throw new Error('No fue posible iniciar sesión. Inténtalo nuevamente.');
-      }
+      await authService.iniciarSesion({ correo, password });
 
       navigate('/dashboard', { replace: true });
 
     } catch (err) {
       setError(
-        err.message || 'No se pudo conectar con el servidor.'
+        err.status === 401
+          ? 'Correo o contraseña incorrectos.'
+          : err.message || 'No se pudo conectar con el servidor.'
       );
     } finally {
       setCargando(false);
@@ -173,7 +161,7 @@ function Login() {
             <button
               type="button"
               className="login-postulacion-button"
-              onClick={() => navigate('/postulacion')}
+              onClick={() => navigate('/oportunidades')}
             >
               Postular a una oferta laboral
             </button>

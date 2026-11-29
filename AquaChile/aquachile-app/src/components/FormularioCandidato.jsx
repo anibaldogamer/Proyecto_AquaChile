@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './FormularioCandidato.css';
+import { candidatoService, catalogoCargoService, ofertaService, postulacionPublicaService } from '../services/apiService';
+import LogoNavegacion from './LogoNavegacion';
 
 export default function FormularioCandidatoAquaChile({
-  onNavigateToDashboard,
   modo = 'interno',
 }) {
   const [formData, setFormData] = useState({
     nombre: '',
     email: '',
     telefono: '',
+    idOferta: new URLSearchParams(window.location.search).get('ofertaId') || '',
     familiaCargo: '',
     cargoPostula: '',
     cvFile: null,
@@ -18,15 +20,47 @@ export default function FormularioCandidatoAquaChile({
   const [errors, setErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [catalogoCargos, setCatalogoCargos] = useState({});
+  const [ofertasDisponibles, setOfertasDisponibles] = useState([]);
+  const [cargandoOpciones, setCargandoOpciones] = useState(true);
+  const [errorOpciones, setErrorOpciones] = useState('');
 
-  const familiasDeCargo = [
-    'Operaciones Marítimas y Cosecha',
-    'Planta de Proceso y Calidad',
-    'Piscicultura y Alevinaje',
-    'Mantenimiento e Ingeniería',
-    'Administración, Finanzas y Personas',
-    'Sostenibilidad y Medio Ambiente',
-  ];
+  useEffect(() => {
+    let vigente = true;
+    const cargarOpciones = async () => {
+      try {
+        setCargandoOpciones(true);
+        setErrorOpciones('');
+        if (modo === 'publico') {
+          const ofertas = await ofertaService.listarPublicadas();
+          if (!vigente) return;
+          const opciones = Array.isArray(ofertas) ? ofertas : [];
+          setOfertasDisponibles(opciones);
+          const idDesdeUrl = new URLSearchParams(window.location.search).get('ofertaId');
+          if (idDesdeUrl && opciones.some((oferta) => String(oferta.idOferta) === idDesdeUrl)) {
+            const oferta = opciones.find((item) => String(item.idOferta) === idDesdeUrl);
+            setFormData((actual) => ({ ...actual, idOferta: idDesdeUrl,
+              familiaCargo: oferta.familiaCargo, cargoPostula: oferta.cargo }));
+          }
+        } else {
+          const catalogo = await catalogoCargoService.listar();
+          if (!vigente) return;
+          setCatalogoCargos(catalogo || {});
+        }
+      } catch (error) {
+        if (vigente) setErrorOpciones(error.message || 'No fue posible cargar las opciones.');
+      } finally {
+        if (vigente) setCargandoOpciones(false);
+      }
+    };
+    cargarOpciones();
+    return () => { vigente = false; };
+  }, [modo]);
+
+  const familiasDeCargo = Object.keys(catalogoCargos);
+  const ofertaSeleccionada = ofertasDisponibles.find(
+    (oferta) => String(oferta.idOferta) === String(formData.idOferta)
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -34,6 +68,7 @@ export default function FormularioCandidatoAquaChile({
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === 'familiaCargo' ? { cargoPostula: '' } : {}),
     }));
 
     if (errors[name]) {
@@ -77,11 +112,15 @@ export default function FormularioCandidatoAquaChile({
       newErrors.telefono = 'Campo requerido';
     }
 
-    if (!formData.familiaCargo) {
+    if (modo === 'publico' && !formData.idOferta) {
+      newErrors.idOferta = 'Seleccione una oferta disponible';
+    } else if (modo === 'publico' && !ofertaSeleccionada) {
+      newErrors.idOferta = 'La oferta seleccionada ya no está disponible';
+    } else if (modo === 'interno' && !formData.familiaCargo) {
       newErrors.familiaCargo = 'Seleccione una opción';
     }
 
-    if (!formData.cargoPostula.trim()) {
+    if (modo === 'interno' && !catalogoCargos[formData.familiaCargo]?.includes(formData.cargoPostula)) {
       newErrors.cargoPostula = 'Campo requerido';
     }
 
@@ -127,8 +166,6 @@ export default function FormularioCandidatoAquaChile({
       datos.append('nombre', formData.nombre.trim());
       datos.append('correo', formData.email.trim());
       datos.append('telefono', formData.telefono.trim());
-      datos.append('familiaCargo', formData.familiaCargo);
-      datos.append('cargo', formData.cargoPostula.trim());
       datos.append('cvFile', formData.cvFile);
 
       // Las observaciones solo corresponden al registro interno.
@@ -136,21 +173,13 @@ export default function FormularioCandidatoAquaChile({
         datos.append('observaciones', formData.observaciones.trim());
       }
 
-      // Seleccionamos el endpoint según el tipo de formulario.
-      const endpoint =
-        modo === 'publico'
-          ? '/api/postulaciones-publicas'
-          : '/api/candidatos';
-
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'include',
-        body: datos,
-      });
-
-      if (!response.ok) {
-        const detalle = await response.text();
-        throw new Error(detalle || `Error HTTP ${response.status}`);
+      if (modo === 'publico') {
+        datos.append('idOferta', formData.idOferta);
+        await postulacionPublicaService.registrar(datos);
+      } else {
+        datos.append('familiaCargo', formData.familiaCargo);
+        datos.append('cargo', formData.cargoPostula);
+        await candidatoService.registrar(datos);
       }
 
       setIsSubmitted(true);
@@ -159,6 +188,7 @@ export default function FormularioCandidatoAquaChile({
         nombre: '',
         email: '',
         telefono: '',
+        idOferta: '',
         familiaCargo: '',
         cargoPostula: '',
         cvFile: null,
@@ -188,11 +218,7 @@ export default function FormularioCandidatoAquaChile({
       <header className="formulario-header">
         <div className="container formulario-header-inner">
           <div className="d-flex align-items-center gap-3">
-            <img
-              src="/AquaChileLogoBlanco.png"
-              alt="AquaChile"
-              className="formulario-logo"
-            />
+            <LogoNavegacion imageClassName="formulario-logo" tieneSesion={modo === 'interno'} />
 
             <div className="formulario-divider"></div>
 
@@ -225,15 +251,6 @@ export default function FormularioCandidatoAquaChile({
             </p>
           </div>
 
-          {modo === 'interno' && (
-            <button
-              type="button"
-              className="btn formulario-btn-secondary"
-              onClick={onNavigateToDashboard}
-            >
-              Volver al listado
-            </button>
-          )}
         </div>
 
         {isSubmitted && (
@@ -249,6 +266,8 @@ export default function FormularioCandidatoAquaChile({
             {errors.envio}
           </div>
         )}
+
+        {errorOpciones && <div className="alert alert-danger" role="alert">{errorOpciones}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
           <section className="formulario-card">
@@ -312,51 +331,53 @@ export default function FormularioCandidatoAquaChile({
             <div className="formulario-section">
               <h2>2. Postulación y área</h2>
 
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <label className="form-label">
-                    Familia de cargo <span className="text-danger">*</span>
-                  </label>
-
-                  <select
-                    name="familiaCargo"
-                    value={formData.familiaCargo}
-                    onChange={handleChange}
-                    className={`form-select ${errors.familiaCargo ? 'is-invalid' : ''}`}
-                  >
-                    <option value="">Seleccionar familia</option>
-
-                    {familiasDeCargo.map((familia) => (
-                      <option key={familia} value={familia}>
-                        {familia}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="invalid-feedback">
-                    {errors.familiaCargo}
+              {modo === 'publico' ? (
+                <div className="row g-3">
+                  <div className="col-12">
+                    <label className="form-label">Oferta laboral disponible <span className="text-danger">*</span></label>
+                    <select name="idOferta" value={formData.idOferta} onChange={(event) => {
+                      const oferta = ofertasDisponibles.find((item) => String(item.idOferta) === event.target.value);
+                      setFormData((actual) => ({ ...actual, idOferta: event.target.value,
+                        familiaCargo: oferta?.familiaCargo || '', cargoPostula: oferta?.cargo || '' }));
+                      setErrors((actual) => ({ ...actual, idOferta: null }));
+                    }} className={`form-select ${errors.idOferta ? 'is-invalid' : ''}`} required disabled={cargandoOpciones || ofertasDisponibles.length === 0}>
+                      <option value="">{cargandoOpciones ? 'Cargando ofertas…' : 'Seleccionar una oferta publicada'}</option>
+                      {ofertasDisponibles.map((oferta) => <option key={oferta.idOferta} value={oferta.idOferta}>
+                        {oferta.cargo} · {oferta.ubicacion} · {oferta.modalidad.toLowerCase()}
+                      </option>)}
+                    </select>
+                    <div className="invalid-feedback">{errors.idOferta}</div>
+                    {!cargandoOpciones && ofertasDisponibles.length === 0 && <p className="form-text">No hay ofertas disponibles para postular en este momento.</p>}
+                    {ofertaSeleccionada && <div className="public-offer-selected-summary">
+                      <strong>{ofertaSeleccionada.cargo}</strong>
+                      <span>{ofertaSeleccionada.familiaCargo} · {ofertaSeleccionada.ubicacion}</span>
+                      <span>{ofertaSeleccionada.descripcion}</span>
+                    </div>}
                   </div>
                 </div>
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label">
-                    Cargo específico <span className="text-danger">*</span>
-                  </label>
-
-                  <input
-                    type="text"
-                    name="cargoPostula"
-                    value={formData.cargoPostula}
-                    onChange={handleChange}
-                    className={`form-control ${errors.cargoPostula ? 'is-invalid' : ''}`}
-                    placeholder="Ej: Patrón de Embarcación"
-                  />
-
-                  <div className="invalid-feedback">
-                    {errors.cargoPostula}
+              ) : (
+                <div className="row g-3">
+                  <div className="col-12 col-md-6">
+                    <label className="form-label">Familia de cargo <span className="text-danger">*</span></label>
+                    <select name="familiaCargo" value={formData.familiaCargo} onChange={handleChange}
+                      className={`form-select ${errors.familiaCargo ? 'is-invalid' : ''}`} required disabled={cargandoOpciones}>
+                      <option value="">{cargandoOpciones ? 'Cargando familias…' : 'Seleccionar familia'}</option>
+                      {familiasDeCargo.map((familia) => <option key={familia} value={familia}>{familia}</option>)}
+                    </select>
+                    <div className="invalid-feedback">{errors.familiaCargo}</div>
+                  </div>
+                  <div className="col-12 col-md-6">
+                    <label className="form-label">Cargo específico <span className="text-danger">*</span></label>
+                    <select name="cargoPostula" value={formData.cargoPostula} onChange={handleChange}
+                      className={`form-select ${errors.cargoPostula ? 'is-invalid' : ''}`}
+                      disabled={!formData.familiaCargo || !catalogoCargos[formData.familiaCargo]?.length || cargandoOpciones} required>
+                      <option value="">{cargandoOpciones ? 'Cargando cargos…' : 'Seleccionar cargo'}</option>
+                      {(catalogoCargos[formData.familiaCargo] || []).map((cargo) => <option key={cargo} value={cargo}>{cargo}</option>)}
+                    </select>
+                    <div className="invalid-feedback">{errors.cargoPostula}</div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className="formulario-section">
@@ -409,20 +430,9 @@ export default function FormularioCandidatoAquaChile({
             </div>
 
             <div className="formulario-actions">
-              {modo === 'interno' && (
-                <button
-                  type="button"
-                  onClick={onNavigateToDashboard}
-                  disabled={isLoading}
-                  className="btn formulario-btn-secondary"
-                >
-                  Cancelar
-                </button>
-              )}
-
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || (modo === 'publico' && (cargandoOpciones || ofertasDisponibles.length === 0))}
                 className="btn formulario-btn-primary"
               >
                 {isLoading

@@ -1,5 +1,5 @@
 
-package cl.aquachile.backend.service;
+package cl.aquachile.backend.services;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -119,6 +119,11 @@ private String subirArchivo(
                     "No se pudo recuperar el CV desde Supabase: " + e.getStatusCode(), e);
         }
     }
+
+    public byte[] obtenerCvPostulacion(String ruta) {
+        return obtenerCv(ruta);
+    }
+
     private String obtenerExtension(String nombreArchivo) {
 
         if (nombreArchivo == null || !nombreArchivo.contains(".")) {

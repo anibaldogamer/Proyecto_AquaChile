@@ -11,6 +11,8 @@ import RutaProtegida from './components/RutaProtegida';
 import DashboardAquaChile from './components/Dashboard';
 import ModuloLayout from './layouts/ModuloLayout';
 import FormularioCandidatoAquaChile from './components/FormularioCandidato';
+import AdminOfertas from './components/AdminOfertas';
+import Oportunidades from './components/Oportunidades';
 
 function RutasAplicacion() {
   const navigate = useNavigate();
@@ -36,9 +38,18 @@ function RutasAplicacion() {
         path="/candidatos/nuevo"
         element={
           <RutaProtegida>
-            <FormularioCandidatoAquaChile
-              onNavigateToDashboard={() => navigate('/dashboard')}
-            />
+            <FormularioCandidatoAquaChile />
+          </RutaProtegida>
+        }
+      />
+
+      <Route
+        path="/admin/ofertas"
+        element={
+          <RutaProtegida>
+            <ModuloLayout>
+              <AdminOfertas />
+            </ModuloLayout>
           </RutaProtegida>
         }
       />
@@ -47,6 +58,7 @@ function RutasAplicacion() {
         path="/postulacion"
         element={<FormularioCandidatoAquaChile modo="publico" />}
       />
+      <Route path="/oportunidades" element={<Oportunidades />} />
 
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/login" replace />} />

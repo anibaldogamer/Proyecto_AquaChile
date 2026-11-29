@@ -8,6 +8,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 @Table(name = "postulacion_publica")
@@ -53,6 +56,10 @@ public class PostulacionPublica {
 
     @Column(name = "id_candidato")
     private Long idCandidato;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_oferta")
+    private OfertaLaboral oferta;
 
     public PostulacionPublica() {
     }
@@ -159,5 +166,13 @@ public class PostulacionPublica {
 
     public void setIdCandidato(Long idCandidato) {
         this.idCandidato = idCandidato;
+    }
+
+    public OfertaLaboral getOferta() {
+        return oferta;
+    }
+
+    public void setOferta(OfertaLaboral oferta) {
+        this.oferta = oferta;
     }
 }

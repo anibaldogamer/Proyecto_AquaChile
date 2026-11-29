@@ -45,6 +45,9 @@ public class SolicitudEvaluacion {
     @Column(name = "observaciones")
     private String observaciones;
 
+    @Column(name = "resultado_seleccion", length = 20)
+    private String resultadoSeleccion;
+
     public SolicitudEvaluacion() {
     }
 
@@ -110,5 +113,13 @@ public class SolicitudEvaluacion {
 
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public String getResultadoSeleccion() {
+        return resultadoSeleccion;
+    }
+
+    public void setResultadoSeleccion(String resultadoSeleccion) {
+        this.resultadoSeleccion = resultadoSeleccion;
     }
 }

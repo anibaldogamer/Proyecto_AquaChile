@@ -1,0 +1,37 @@
+.opportunities-page { min-height: 100vh; color: #1c3a50; background: #f4f7f9; }
+.opportunities-header { min-height: 76px; padding: 0 max(5vw, 20px); display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #102d46; border-bottom: 2px solid #0e8292; }
+.opportunities-brand { display: flex; align-items: center; gap: 22px; }
+.opportunities-logo { display: block; width: 145px; height: auto; object-fit: contain; }
+.opportunities-logo-button { border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: transparent !important; }
+.opportunities-divider { width: 1px; height: 30px; background: rgb(255 255 255 / 30%); }
+.opportunities-module { color: #d5e0e8; font-size: 10px; font-weight: 500; }
+.opportunities-header > button:not(.opportunities-logo-button) { border: 1px solid rgb(255 255 255 / 45%); border-radius: 5px; padding: 8px 13px; color: white; background: transparent; font-size: 10px; font-weight: 700; }
+.opportunities-header > button:not(.opportunities-logo-button):hover { background: rgb(255 255 255 / 10%); }
+.opportunities-hero { padding: 45px 20px 38px; color: white; background: linear-gradient(115deg, #102d46, #174b70); text-align: center; }
+.opportunities-hero p { margin: 0 0 8px; color: #c7d9e8; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+.opportunities-hero h1 { margin: 0 0 8px; font-size: clamp(25px, 4vw, 36px); font-weight: 750; }
+.opportunities-hero span { color: #d5e0e8; font-size: 13px; }
+.opportunities-content { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+.opportunities-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 20px; padding: 17px; background: white; border: 1px solid #e0e8ed; border-radius: 8px; }
+.opportunities-filters label { display: flex; flex-direction: column; gap: 6px; color: #526e82; font-size: 10px; font-weight: 700; }
+.opportunities-filters input, .opportunities-filters select { min-height: 40px; border: 1px solid #d6e0e7; border-radius: 5px; padding: 8px 10px; color: #25455b; background: white; font-size: 12px; font-weight: 400; }
+.opportunity-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.opportunity-card { padding: 19px; background: white; border: 1px solid #dfe7ed; border-radius: 8px; box-shadow: 0 5px 18px rgb(27 57 79 / 4%); }
+.opportunity-card-top { display: flex; justify-content: space-between; gap: 12px; color: #19808c; font-size: 10px; font-weight: 750; }
+.opportunity-card-top small { color: #8295a2; font-size: 9px; font-weight: 500; }
+.opportunity-card h2 { margin: 10px 0 8px; color: #163b52; font-size: 19px; font-weight: 750; }
+.opportunity-metadata { display: flex; flex-wrap: wrap; gap: 7px; color: #6c8292; font-size: 10px; text-transform: capitalize; }
+.opportunity-metadata span { padding: 5px 8px; border-radius: 20px; background: #f1f5f7; }
+.opportunity-description { margin: 13px 0; color: #587185; font-size: 11px; line-height: 1.6; white-space: pre-line; }
+.opportunity-details { margin: 12px 0; padding: 13px; background: #f7f9fb; border-radius: 6px; }
+.opportunity-details p { margin: 0 0 10px; color: #587185; font-size: 10px; line-height: 1.6; white-space: pre-line; }
+.opportunity-details p:last-child { margin-bottom: 0; }
+.opportunity-details strong { color: #24475f; }
+.opportunity-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 15px; padding-top: 13px; border-top: 1px solid #edf1f4; }
+.opportunity-actions button { border: 0; border-radius: 5px; padding: 9px 11px; font-size: 10px; font-weight: 750; cursor: pointer; }
+.opportunity-details-button { color: #2664a0; background: #edf5fb; }
+.opportunity-apply-button { color: white; background: #0874dc; }
+.opportunities-message { padding: 30px; color: #718696; background: white; border: 1px solid #e0e8ed; border-radius: 8px; font-size: 12px; text-align: center; }
+.opportunities-message.error { color: #9d3442; background: #fff0f1; }
+.opportunities-footer { padding: 17px; color: #8193a0; border-top: 1px solid #dfe7ed; font-size: 9px; letter-spacing: .09em; text-align: center; }
+@media (max-width: 740px) { .opportunities-header { min-height: 68px; padding: 0 16px; } .opportunities-brand { gap: 11px; } .opportunities-logo { width: 122px; } .opportunities-divider, .opportunities-module { display: none; } .opportunity-cards { grid-template-columns: 1fr; } .opportunities-filters { grid-template-columns: 1fr; } .opportunity-actions { flex-wrap: wrap; } }

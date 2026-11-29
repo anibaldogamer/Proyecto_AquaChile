@@ -19,18 +19,21 @@ public class CandidatoService {
     private final CandidatoRepository candidatoRepository;
     private final SolicitudEvaluacionRepository solicitudRepository;
     private final ResponsableRepository responsableRepository;
-    private final SupabaseStorageService storageService;
+    private final CvStorageService storageService;
+    private final CatalogoCargosService catalogoCargos;
 
     public CandidatoService(
             CandidatoRepository candidatoRepository,
             SolicitudEvaluacionRepository solicitudRepository,
             ResponsableRepository responsableRepository,
-            SupabaseStorageService storageService) {
+            CvStorageService storageService,
+            CatalogoCargosService catalogoCargos) {
 
         this.candidatoRepository = candidatoRepository;
         this.solicitudRepository = solicitudRepository;
         this.responsableRepository = responsableRepository;
         this.storageService = storageService;
+        this.catalogoCargos = catalogoCargos;
     }
 
     @Transactional
@@ -43,6 +46,8 @@ public class CandidatoService {
             String observaciones,
             String correoResponsable,
             MultipartFile cvFile) {
+
+        catalogoCargos.validar(familiaCargo, cargo);
 
         Responsable responsable = responsableRepository
                 .findByCorreoIgnoreCase(correoResponsable)

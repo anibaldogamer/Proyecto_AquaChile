@@ -1,7 +1,11 @@
 package cl.aquachile.backend.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.OffsetDateTime;
+import java.math.BigDecimal;
+import java.util.Map;
 
 @Entity
 @Table(name = "log_estado_solicitud")
@@ -28,6 +32,19 @@ public class LogEstadoSolicitud {
 
     @Column(name = "fecha_cambio", nullable = false)
     private OffsetDateTime fechaCambio;
+
+    @Column(name = "comentario_evaluador", nullable = false, columnDefinition = "text")
+    private String comentarioEvaluador;
+
+    @Column(name = "estado_analisis_ia", nullable = false, length = 24)
+    private String estadoAnalisisIa = "PENDIENTE";
+
+    @Column(name = "puntuacion_ia", precision = 2, scale = 1)
+    private BigDecimal puntuacionIa;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "resultado_ia", columnDefinition = "jsonb")
+    private Map<String, Object> resultadoIa;
 
     public LogEstadoSolicitud() {
     }
@@ -79,4 +96,13 @@ public class LogEstadoSolicitud {
     public void setFechaCambio(OffsetDateTime fechaCambio) {
         this.fechaCambio = fechaCambio;
     }
+
+    public String getComentarioEvaluador() { return comentarioEvaluador; }
+    public void setComentarioEvaluador(String comentarioEvaluador) { this.comentarioEvaluador = comentarioEvaluador; }
+    public String getEstadoAnalisisIa() { return estadoAnalisisIa; }
+    public void setEstadoAnalisisIa(String estadoAnalisisIa) { this.estadoAnalisisIa = estadoAnalisisIa; }
+    public BigDecimal getPuntuacionIa() { return puntuacionIa; }
+    public void setPuntuacionIa(BigDecimal puntuacionIa) { this.puntuacionIa = puntuacionIa; }
+    public Map<String, Object> getResultadoIa() { return resultadoIa; }
+    public void setResultadoIa(Map<String, Object> resultadoIa) { this.resultadoIa = resultadoIa; }
 }

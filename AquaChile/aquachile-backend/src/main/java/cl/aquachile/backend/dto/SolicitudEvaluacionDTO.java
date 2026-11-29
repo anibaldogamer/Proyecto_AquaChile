@@ -11,6 +11,7 @@ public record SolicitudEvaluacionDTO(
         String familiaCargo,
         LocalDate fechaSolicitud,
         String estado,
-        String observaciones
+        String observaciones,
+        String resultadoSeleccion
 ) {
 }

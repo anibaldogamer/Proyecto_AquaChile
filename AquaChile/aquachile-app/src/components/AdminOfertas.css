@@ -1,0 +1,67 @@
+.admin-offers-page { min-height: 100vh; padding: 0 0 28px; color: #19354a; background: #f5f8fa; }
+.admin-app-header { background: #102d46; border-bottom: 2px solid #0e8292; }
+.admin-app-header-inner { width: calc(100% - 40px); max-width: 1240px; min-height: 76px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.admin-app-brand { display: flex; align-items: center; gap: 22px; }
+.admin-app-logo { width: 145px; height: auto; object-fit: contain; }
+.admin-app-divider { width: 1px; height: 30px; background: rgb(255 255 255 / 30%); }
+.admin-app-module { color: #d5e0e8; font-size: 10px; font-weight: 500; }
+.admin-return-button { min-height: 34px; padding: 0 12px; color: #fff; background: transparent; border: 1px solid rgb(255 255 255 / 45%); border-radius: 4px; font: inherit; font-size: 10px; font-weight: 650; cursor: pointer; }
+.admin-return-button:hover { background: rgb(255 255 255 / 10%); }
+.admin-offers-content { width: calc(100% - 40px); max-width: 1240px; margin: 0 auto; padding-top: 28px; }
+.admin-offers-header { margin: 0 auto 22px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+.admin-offers-header > div { flex: 1; }
+.admin-offers-header h1 { margin: 0; color: #14384d; font-size: 28px; font-weight: 750; }
+.admin-offers-header p { margin: 5px 0 0; color: #6b8294; font-size: 13px; }
+.admin-offers-kicker { margin: 0 0 5px !important; color: #168192 !important; font-size: 10px !important; font-weight: 800; letter-spacing: .13em; }
+.admin-back-link { border: 0; padding: 8px 0; color: #1763c5; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-offer-form-card, .admin-offer-list-card, .admin-offers-notice { max-width: 1240px; margin: 0 auto 20px; padding: 22px; background: #fff; border: 1px solid #dce5eb; border-radius: 10px; box-shadow: 0 5px 18px rgb(22 52 75 / 4%); }
+.admin-offer-form-heading, .admin-offer-list-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.admin-offer-form-heading h2, .admin-offer-list-heading h2, .admin-offers-notice h1 { margin: 0; color: #163a50; font-size: 18px; font-weight: 750; }
+.admin-offer-form-heading p, .admin-offer-list-heading p { margin: 5px 0 0; color: #718496; font-size: 11px; }
+.admin-offer-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.admin-offer-form-grid label { display: flex; flex-direction: column; gap: 6px; color: #35546b; font-size: 11px; font-weight: 700; }
+.admin-offer-form-grid label.wide { grid-column: 1 / -1; }
+.admin-offer-form-grid input, .admin-offer-form-grid select, .admin-offer-form-grid textarea { width: 100%; border: 1px solid #d2dde5; border-radius: 6px; padding: 9px 10px; color: #203e54; background: #fff; font: inherit; font-size: 12px; font-weight: 400; outline: none; }
+.admin-offer-form-grid textarea { resize: vertical; line-height: 1.55; }
+.admin-offer-form-grid input:focus, .admin-offer-form-grid select:focus, .admin-offer-form-grid textarea:focus { border-color: #2580d6; box-shadow: 0 0 0 3px rgb(37 128 214 / 12%); }
+.admin-offer-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.admin-offer-form-actions button:disabled { opacity: .6; cursor: wait; }
+.admin-offers-alert { max-width: 1240px; margin: 0 auto 14px; padding: 11px 14px; border-radius: 6px; font-size: 12px; }
+.admin-offers-alert.error, .admin-inline-error { color: #9d3442; background: #fff0f1; border: 1px solid #f0ced2; }
+.admin-offers-alert.success { color: #1b694e; background: #eaf7f0; border: 1px solid #cfeadd; }
+.admin-inline-error { margin: 12px 0 0; padding: 9px 11px; border-radius: 5px; font-size: 11px; }
+.admin-offer-table-wrap { overflow-x: auto; }
+.admin-offer-table-wrap table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.admin-offer-table-wrap th { padding: 11px 10px; color: #758999; background: #f7f9fb; border-bottom: 1px solid #e2e9ee; text-align: left; font-size: 9px; letter-spacing: .06em; white-space: nowrap; }
+.admin-offer-table-wrap td { padding: 13px 10px; color: #355168; border-bottom: 1px solid #edf1f4; vertical-align: middle; white-space: nowrap; }
+.admin-offer-table-wrap tbody tr:last-child td { border-bottom: 0; }
+.admin-offer-table-wrap td strong, .admin-offer-table-wrap td small { display: block; }
+.admin-offer-table-wrap td strong { color: #163b53; font-size: 11px; }
+.admin-offer-table-wrap td small { margin-top: 4px; color: #798c9b; font-size: 9px; }
+.admin-offer-status { padding: 5px 8px; color: #687d8d; background: #eef2f5; border-radius: 999px; font-size: 9px; font-weight: 750; }
+.admin-offer-status.published { color: #17644d; background: #e4f4ec; }
+.admin-offer-actions { display: flex; gap: 7px; }
+.admin-offer-actions button { padding: 6px 9px; border: 1px solid #d6e1e9; border-radius: 5px; color: #2364a3; background: #fff; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-offer-actions button.publish { color: #17644d; border-color: #cce7d8; background: #f0faf4; }
+.admin-offer-actions button.unpublish { color: #855b22; border-color: #eee0bf; background: #fffaf0; }
+.admin-offer-empty { display: flex; flex-direction: column; gap: 5px; padding: 22px; color: #758999; text-align: center; font-size: 11px; }
+.admin-offer-empty strong { color: #21465f; font-size: 13px; }
+.admin-offers-notice { margin: 42px auto 0; width: calc(100% - 40px); max-width: 1240px; }
+.admin-offers-notice p { color: #718496; font-size: 12px; }
+
+@media (max-width: 700px) {
+  .admin-offers-content { width: calc(100% - 24px); padding-top: 18px; }
+  .admin-app-header-inner { width: calc(100% - 24px); min-height: 68px; gap: 8px; }
+  .admin-app-brand { gap: 11px; }
+  .admin-app-logo { width: 122px; }
+  .admin-app-module, .admin-app-divider { display: none; }
+  .admin-return-button { padding: 0 8px; font-size: 9px; }
+  .admin-offers-header { flex-wrap: wrap; gap: 10px; }
+  .admin-offers-header h1 { font-size: 23px; }
+  .admin-offers-header > div { flex-basis: 100%; }
+  .admin-offer-form-card, .admin-offer-list-card { padding: 16px; }
+  .admin-offer-form-grid { grid-template-columns: 1fr; }
+  .admin-offer-form-grid label.wide { grid-column: auto; }
+  .admin-offer-form-actions { flex-direction: column-reverse; }
+  .admin-offer-form-actions button { width: 100%; }
+}

@@ -12,23 +12,28 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import cl.aquachile.backend.service.SupabaseStorageService;
+import cl.aquachile.backend.service.CvStorageService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/candidatos")
+@Tag(name = "Candidatos", description = "Registro interno y consulta de antecedentes y CV.")
+@SecurityRequirement(name = "AquaChileCookie")
 public class CandidatoController {
 
     private final CandidatoRepository candidatoRepository;
     private final CandidatoService candidatoService;
-    private final SupabaseStorageService storageService;
+    private final CvStorageService storageService;
 
     public CandidatoController(
             CandidatoRepository candidatoRepository,
             CandidatoService candidatoService,
-            SupabaseStorageService storageService) {
+            CvStorageService storageService) {
 
         this.candidatoRepository = candidatoRepository;
         this.candidatoService = candidatoService;
@@ -36,11 +41,13 @@ public class CandidatoController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar candidatos")
     public List<Candidato> listarCandidatos() {
         return candidatoRepository.findAll();
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Consultar un candidato")
         public Candidato obtenerCandidato(@PathVariable Long id) {
         return candidatoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -50,6 +57,7 @@ public class CandidatoController {
         }
 
     @GetMapping("/{id}/cv")
+    @Operation(summary = "Abrir CV de candidato")
     public ResponseEntity<byte[]> obtenerCv(
             @PathVariable Long id,
             Authentication authentication) {
@@ -76,16 +84,19 @@ public class CandidatoController {
 
         byte[] archivo = storageService.obtenerCv(candidato.getCvPath());
 
+        boolean pdf = candidato.getCvPath().toLowerCase().endsWith(".pdf");
         return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
+                .contentType(pdf ? MediaType.APPLICATION_PDF
+                        : MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"CV_" + id + ".pdf\""
+                        "inline; filename=\"CV_" + id + (pdf ? ".pdf\"" : ".docx\"")
                 )
                 .body(archivo);
     }
 
     @PostMapping(consumes = "multipart/form-data")
+    @Operation(summary = "Registrar candidato y solicitud interna", description = "Recibe antecedentes y CV PDF o DOCX.")
     public Candidato crearCandidato(
             @RequestParam String nombre,
             @RequestParam String correo,

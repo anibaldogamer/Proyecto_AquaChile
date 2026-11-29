@@ -1,5 +1,9 @@
 # AquaChile — Sistema de Gestión de Reclutamiento y Selección
 
+**Versión:** 1.2.0
+
+**Versión:** 1.2.0
+
 ## 1. Descripción del proyecto
 
 **AquaChile** es una aplicación web desarrollada como un MVP (Producto Mínimo Viable) para apoyar la gestión de los procesos de reclutamiento y selección de personal de AquaChile.
@@ -56,10 +60,9 @@ El sistema contempla dos vías principales de ingreso de candidatos:
 
 | Rol | Función principal |
 |---|---|
-| ANALISTA | Registrar candidatos y consultar solicitudes. |
-| EVALUADOR | Consultar solicitudes y actualizar sus estados. |
-| JEFATURA | Rol orientado a la consulta y seguimiento de información. |
-| ADMINISTRADOR_ACADEMICO | Rol definido dentro de la estructura de usuarios del sistema. |
+| ADMIN | Administrar ofertas y revisar postulaciones externas. |
+| ANALISTA | Registrar candidatos, revisar postulaciones externas y consultar solicitudes. |
+| EVALUADOR | Consultar solicitudes, registrar comentarios de entrevista y actualizar sus estados. |
 
 Los permisos se gestionan desde el backend mediante Spring Security, evitando depender exclusivamente de las restricciones visuales del frontend.
 
@@ -221,7 +224,7 @@ Entre las pruebas realizadas se encuentran:
 
 ### 9.1. Pruebas automatizadas del frontend
 
-Se incorporaron pruebas automatizadas para comprobar el funcionamiento general de las principales pantallas y layouts del frontend.
+Las pruebas de interfaz usan Vitest, React Testing Library y `user-event` para comprobar interacciones de los flujos evaluados.
 
 Los archivos de pruebas se encuentran organizados en `src/test/`:
 
@@ -232,43 +235,58 @@ Los archivos de pruebas se encuentran organizados en `src/test/`:
 | `FormularioCandidato.test.jsx` | 4 |
 | `ModuloLayout.test.jsx` | 1 |
 | `DetalleLayout.test.jsx` | 1 |
-| **Total** | **10** |
+| `AdminOfertas.test.jsx` | 2 |
+| `Oportunidades.test.jsx` | 2 |
+| `RutaProtegida.test.jsx` | 1 |
+| **Total** | **15** |
 
-Las pruebas verifican principalmente:
+Las pruebas cubren:
 
-- Renderizado de las pantallas.
-- Presencia de títulos y elementos principales.
-- Existencia de campos de formulario.
-- Presencia de botones.
-- Renderizado del contenido dentro de los layouts.
+- Inicio de sesión correcto y credenciales inválidas; protección de rutas.
+- Creación y publicación de ofertas, búsqueda y filtro por familia.
+- Validación del formulario, postulación pública con CV y registro interno.
+- Cambio de estado por el evaluador, comentario obligatorio y resultado al finalizar.
 
 La configuración de las pruebas se encuentra en `src/test/setup.js`, donde se importa `@testing-library/jest-dom/vitest` para habilitar las funciones de comprobación de elementos del DOM.
 
-### 9.2. Ejecución de las pruebas
+### 9.2. Pruebas unitarias del backend
 
-Desde la carpeta del frontend (`aquachile-app`), ejecutar:
+Las pruebas del backend usan JUnit 5 y Mockito, y se enfocan en reglas de negocio sin conectarse a Supabase ni llamar servicios externos.
 
-**Ejecutar todas las pruebas:**
+| Archivo | Casos cubiertos |
+|---|---|
+| `JwtTokenServiceTest` | Emisión y validación de JWT, token alterado y longitud de clave. |
+| `JwtCookieAuthenticationFilterTest` | Autenticación desde cookie y petición sin cookie. |
+| `ResponsableUserDetailsServiceTest` | Carga de rol/estado del usuario y usuario inexistente. |
+| `CatalogoCargosServiceTest` | Cargos permitidos y rechazo de familia/cargo inválidos. |
+| `OfertaLaboralServiceTest` | Permisos, validaciones, creación y publicación de ofertas. |
+| `PostulacionPublicaServiceTest` | Registro con CV, notificación, revisión y permisos. |
+| `CandidatoServiceTest` | Registro de candidato, CV y solicitud asociada. |
+| `SolicitudEvaluacionServiceTest` | Permisos, comentario, resultado, auditoría y preparación de IA. |
+| Controladores | Respuestas de autenticación, ofertas, postulaciones, candidatos, catálogo, evaluaciones y solicitudes. |
+| Servicios externos | Validaciones de CV/almacenamiento, estados de configuración de Resend y Gemini. |
+| Entidades | Lectura y escritura de campos persistidos. |
+| **Total backend** | **50 pruebas en 18 clases** |
+
+La prueba de inicio completa de Spring requiere credenciales reales de base de datos, por lo que se retiró de la suite reproducible. Las pruebas unitarias anteriores no requieren `.env` ni acceso a la base de datos.
+
+### 9.3. Cobertura y ejecución reproducible
+
+La rúbrica solicita al menos 85 % de cobertura por separado para frontend y backend. En la medición actual, el frontend registra **64,54 % de líneas** y el backend **70,37 % de líneas**. El backend ya supera el 70 % solicitado para esta etapa, pero todavía no alcanza el 85 % de la rúbrica. El reporte de cobertura muestra qué líneas se ejecutaron durante las pruebas; no equivale a que el sistema completo esté probado.
+
+Desde `AquaChile/aquachile-app`:
 
 ```powershell
-npx vitest run
+npm test -- --coverage
 ```
 
-**Ejecutar las pruebas en modo interactivo:**
+Desde `AquaChile/aquachile-backend`:
 
 ```powershell
-npx vitest
+.\mvnw.cmd verify
 ```
 
-**Ejecutar las pruebas con informe de cobertura:**
-
-```powershell
-npx vitest run --coverage
-```
-
-La cobertura permite conocer qué porcentaje de instrucciones, ramas, funciones y líneas del código fue ejecutado durante las pruebas.
-
-Las pruebas automatizadas del frontend se enfocan en la comprobación general de los componentes y no reemplazan las pruebas de integración del backend y la base de datos.
+JaCoCo guarda el reporte del backend en `target/site/jacoco/index.html`; los resultados JUnit quedan en `target/surefire-reports/`. Vitest genera el informe frontend en `coverage/`.
 
 ## 10. Instalación y ejecución local
 
@@ -305,6 +323,12 @@ cd aquachile-backend
 El backend utiliza el puerto `8080` por defecto.
 
 Antes de ejecutarlo, se deben configurar las credenciales de conexión a PostgreSQL y las variables de entorno requeridas por la aplicación.
+
+El proyecto usa la versión **1.2.0**. Con el backend iniciado, la documentación interactiva de la API está en `http://localhost:8080/swagger-ui.html` y el esquema OpenAPI JSON en `http://localhost:8080/v3/api-docs`. Estas rutas están abiertas para consultar la documentación; los endpoints internos siguen requiriendo la cookie de sesión.
+
+La autenticación usa un JWT firmado que el backend guarda en una cookie `HttpOnly` con duración de 30 minutos. En el archivo `.env` del backend agrega `JWT_SECRET` con un valor aleatorio de al menos 32 caracteres y `JWT_COOKIE_SECURE=false` para desarrollo local por HTTP. En un despliegue HTTPS, configura `JWT_COOKIE_SECURE=true`. No reutilices una clave real en documentación ni la subas al repositorio.
+
+Para guardar nuevos CV en Google Drive, el backend usa un puente de Google Apps Script ejecutado con la cuenta propietaria del Drive. Configura en `aquachile-backend/.env` `GOOGLE_DRIVE_BRIDGE_URL` con la URL `/exec` de la implementación y `DRIVE_BRIDGE_SECRET` con la misma clave guardada en las propiedades del script bajo `BRIDGE_SECRET`. Mantén ambas claves fuera del repositorio. Los CV históricos continúan leyéndose desde Supabase; los nuevos se guardan en `AquaChile_Curriculums/{postulaciones|candidatos}/{id}_{nombre}/`.
 
 **Importante:** no se comparten contraseñas ni credenciales privadas en este repositorio.
 
@@ -344,12 +368,6 @@ Desde la carpeta `aquachile-app`, ejecutar:
 npx vitest run
 ```
 
-Para generar el informe de cobertura:
-
-```powershell
-npx vitest run --coverage
-```
-
 ## 11. Estado actual del proyecto
 
 El proyecto cuenta con una primera versión funcional que integra frontend, backend y base de datos.
@@ -368,9 +386,12 @@ Se encuentran implementados y probados:
 - Restricción de modificación de estados para el analista.
 - Registro de auditoría de los cambios realizados.
 - Formulario de postulación pública.
-- Pruebas automatizadas generales del frontend.
+- Pruebas funcionales de interfaz con Vitest, React Testing Library y `user-event`.
+- Pruebas unitarias del backend para JWT, catálogo de cargos, ofertas y flujo de evaluación.
 
-Se organizaron las pruebas automatizadas en archivos independientes dentro de `src/test/`, obteniendo un resultado de **10 pruebas aprobadas en 5 archivos de prueba**.
+La última ejecución del backend completó **50 pruebas aprobadas en 18 clases** con `mvnw verify`. La última ejecución del frontend completó **15 pruebas aprobadas en 8 archivos**. Las coberturas actuales siguen bajo el mínimo del 85 % indicado por la rúbrica; se reportan los porcentajes y comandos en la sección 9.3.
+
+Swagger/OpenAPI está integrado en el backend; la documentación interactiva se abre en `/swagger-ui.html` y el esquema JSON en `/v3/api-docs`. La rúbrica también solicita manual de usuario e informe técnico separados; este README no los reemplaza.
 
 El sistema continúa en desarrollo, por lo que algunas funcionalidades y procesos de administración se encuentran sujetos a futuras mejoras e integración.
 

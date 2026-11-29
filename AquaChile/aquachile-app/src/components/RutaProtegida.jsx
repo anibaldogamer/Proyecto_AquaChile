@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import { authService } from '../services/apiService';
 
 function RutaProtegida({ children }) {
   const [autenticado, setAutenticado] = useState(null);
@@ -8,17 +9,8 @@ function RutaProtegida({ children }) {
   useEffect(() => {
     const verificarSesion = async () => {
       try {
-        const response = await fetch('/api/auth/me', {
-          method: 'GET',
-          credentials: 'include',
-        });
-
-        if (response.ok) {
-          const usuario = await response.json();
-          setAutenticado(usuario);
-        } else {
-          setAutenticado(false);
-        }
+        const usuario = await authService.obtenerUsuario();
+        setAutenticado(usuario);
       } catch (error) {
         console.error('Error al verificar la sesión:', error);
         setAutenticado(false);

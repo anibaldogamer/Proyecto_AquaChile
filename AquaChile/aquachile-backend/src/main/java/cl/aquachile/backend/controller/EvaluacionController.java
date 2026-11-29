@@ -9,9 +9,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/evaluaciones")
+@Tag(name = "Evaluaciones", description = "Consulta de evaluaciones registradas.")
+@SecurityRequirement(name = "AquaChileCookie")
 public class EvaluacionController {
 
     private final EvaluacionRepository evaluacionRepository;
@@ -22,6 +27,7 @@ public class EvaluacionController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar evaluaciones")
     public List<EvaluacionDTO> listarEvaluaciones() {
         return evaluacionRepository.findAll()
                 .stream()
