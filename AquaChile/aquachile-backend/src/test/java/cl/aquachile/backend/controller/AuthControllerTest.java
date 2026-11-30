@@ -28,7 +28,7 @@ class AuthControllerTest {
         when(jwt.crear(authentication)).thenReturn("jwt-de-prueba");
         when(jwt.getLifetimeSeconds()).thenReturn(1200L);
         when(responsables.findByCorreoIgnoreCase("ana@prueba.cl")).thenReturn(Optional.of(responsable));
-        AuthController controller = new AuthController(manager, responsables, jwt, false);
+        AuthController controller = new AuthController(manager, responsables, jwt, false, "Strict");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         var body = controller.login(new AuthController.LoginRequest("ana@prueba.cl", "clave"), response);
@@ -42,7 +42,7 @@ class AuthControllerTest {
     @Test
     void logoutExpiraLaCookieDeSesion() {
         AuthController controller = new AuthController(mock(AuthenticationManager.class),
-                mock(ResponsableRepository.class), mock(JwtTokenService.class), false);
+                mock(ResponsableRepository.class), mock(JwtTokenService.class), false, "Strict");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         assertEquals("Sesión cerrada correctamente", controller.logout(response).get("mensaje"));
