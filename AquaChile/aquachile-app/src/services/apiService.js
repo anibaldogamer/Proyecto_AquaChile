@@ -1,6 +1,6 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-
-const apiUrl = (path) => `${API_BASE_URL}${path}`;
+// En producción, Vercel reenvía /api al backend y conserva la sesión bajo
+// el mismo dominio del frontend. En desarrollo, Vite usa su proxy local.
+const apiUrl = (path) => path;
 
 const apiRequest = async (path, options = {}) => {
   const headers = { Accept: 'application/json', ...options.headers };
