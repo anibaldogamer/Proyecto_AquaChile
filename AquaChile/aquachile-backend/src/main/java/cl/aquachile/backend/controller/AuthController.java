@@ -32,16 +32,19 @@ public class AuthController {
     private final ResponsableRepository responsableRepository;
     private final JwtTokenService jwtTokenService;
     private final boolean secureCookie;
+    private final String cookieSameSite;
 
     public AuthController(
             AuthenticationManager authenticationManager,
             ResponsableRepository responsableRepository,
             JwtTokenService jwtTokenService,
-            @Value("${security.jwt.cookie-secure:false}") boolean secureCookie) {
+            @Value("${security.jwt.cookie-secure:false}") boolean secureCookie,
+            @Value("${security.jwt.cookie-same-site:Strict}") String cookieSameSite) {
         this.authenticationManager = authenticationManager;
         this.responsableRepository = responsableRepository;
         this.jwtTokenService = jwtTokenService;
         this.secureCookie = secureCookie;
+        this.cookieSameSite = cookieSameSite;
     }
 
     @PostMapping("/login")
@@ -91,7 +94,7 @@ public class AuthController {
         return ResponseCookie.from(JwtCookieAuthenticationFilter.COOKIE_NAME, token)
                 .httpOnly(true)
                 .secure(secureCookie)
-                .sameSite("Strict")
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(age)
                 .build();

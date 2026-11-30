@@ -1,3 +1,7 @@
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+const apiUrl = (path) => `${API_BASE_URL}${path}`;
+
 const apiRequest = async (path, options = {}) => {
   const headers = { Accept: 'application/json', ...options.headers };
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -7,7 +11,7 @@ const apiRequest = async (path, options = {}) => {
     options = { ...options, body: JSON.stringify(options.body) };
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: options.credentials || 'include',
@@ -55,7 +59,7 @@ export const solicitudService = {
 
 export const candidatoService = {
   obtener: (idCandidato) => apiRequest(`/api/candidatos/${idCandidato}`),
-  urlCv: (idCandidato) => `/api/candidatos/${idCandidato}/cv`,
+  urlCv: (idCandidato) => apiUrl(`/api/candidatos/${idCandidato}/cv`),
   registrar: (datosFormulario) => apiRequest('/api/candidatos', {
     method: 'POST',
     body: datosFormulario,
@@ -66,7 +70,7 @@ export const postulacionPublicaService = {
   estadisticas: () => apiRequest('/api/postulaciones-publicas/estadisticas'),
   listar: (pagina = 0) => apiRequest(`/api/postulaciones-publicas?pagina=${pagina}&tamano=10`),
   revisar: (id, datos) => apiRequest(`/api/postulaciones-publicas/${id}/revision`, { method: 'PATCH', body: datos }),
-  urlCv: (idPostulacion) => `/api/postulaciones-publicas/${idPostulacion}/cv`,
+  urlCv: (idPostulacion) => apiUrl(`/api/postulaciones-publicas/${idPostulacion}/cv`),
   registrar: (datosFormulario) => apiRequest('/api/postulaciones-publicas', {
     method: 'POST',
     body: datosFormulario,
