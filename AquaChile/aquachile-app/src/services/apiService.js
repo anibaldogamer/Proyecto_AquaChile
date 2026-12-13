@@ -46,6 +46,7 @@ export const authService = {
 
 export const solicitudService = {
   listar: () => apiRequest('/api/solicitudes'),
+  indicadoresJefatura: () => apiRequest('/api/solicitudes/indicadores-jefatura'),
   cambiarEstado: (idSolicitud, datos) => apiRequest(`/api/solicitudes/${idSolicitud}/estado`, {
     method: 'PATCH',
     body: datos,

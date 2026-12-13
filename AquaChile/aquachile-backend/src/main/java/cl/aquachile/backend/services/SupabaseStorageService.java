@@ -2,6 +2,7 @@
 package cl.aquachile.backend.services;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -22,15 +23,18 @@ public class SupabaseStorageService {
     private final String supabaseUrl;
     private final String secretKey;
 
+    @Autowired
     public SupabaseStorageService(
             @Value("${supabase.url}") String supabaseUrl,
             @Value("${supabase.secret-key}") String secretKey) {
+        this(supabaseUrl, secretKey, RestClient.builder().build());
+    }
+
+    SupabaseStorageService(String supabaseUrl, String secretKey, RestClient restClient) {
 
         this.supabaseUrl = supabaseUrl.replaceAll("/+$", "");
         this.secretKey = secretKey;
-
-        this.restClient = RestClient.builder()
-                .build();
+        this.restClient = restClient;
     }
 
 public String subirCv(Long idCandidato, String nombre, MultipartFile archivo) {

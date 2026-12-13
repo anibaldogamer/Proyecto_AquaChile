@@ -17,6 +17,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.HashMap;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -50,6 +54,55 @@ public class SolicitudEvaluacionController {
                 .stream()
                 .map(this::convertirADTO)
                 .toList();
+    }
+
+    @GetMapping("/indicadores-jefatura")
+    @Operation(summary = "Consultar indicadores de jefatura", description = "Vista de solo lectura: carga activa por último evaluador registrado y solicitudes activas con más de siete días corridos.")
+    public IndicadoresJefaturaDTO indicadoresJefatura(Authentication authentication) {
+        if (authentication == null || authentication.getAuthorities().stream()
+                .noneMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()))) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Solo jefatura puede consultar estos indicadores.");
+        }
+
+        Map<Long, String> ultimoEvaluadorPorSolicitud = new HashMap<>();
+        for (LogEstadoSolicitud log : logRepository.findAllByOrderByFechaCambioDesc()) {
+            Long idSolicitud = log.getSolicitud().getIdSolicitud();
+            if (ultimoEvaluadorPorSolicitud.containsKey(idSolicitud)) continue;
+            ultimoEvaluadorPorSolicitud.put(idSolicitud, null);
+            if (log.getResponsable().getRol() != null
+                    && "EVALUADOR".equalsIgnoreCase(log.getResponsable().getRol().getNombre())) {
+                ultimoEvaluadorPorSolicitud.put(idSolicitud, log.getResponsable().getNombre());
+            }
+        }
+
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Santiago"));
+        int diasParaAtraso = 7;
+        int atrasadas = 0;
+        int sinEvaluador = 0;
+        Map<String, Integer> cargaPorEvaluador = new HashMap<>();
+
+        for (SolicitudEvaluacion solicitud : solicitudRepository.findAll()) {
+            if ("Finalizada".equalsIgnoreCase(solicitud.getEstado())) continue;
+            if (solicitud.getFechaSolicitud() != null
+                    && ChronoUnit.DAYS.between(solicitud.getFechaSolicitud(), hoy) > diasParaAtraso) {
+                atrasadas++;
+            }
+            String evaluador = ultimoEvaluadorPorSolicitud.get(solicitud.getIdSolicitud());
+            if (evaluador == null || evaluador.isBlank()) {
+                sinEvaluador++;
+            } else {
+                cargaPorEvaluador.merge(evaluador, 1, Integer::sum);
+            }
+        }
+
+        List<CargaEvaluadorDTO> cargas = cargaPorEvaluador.entrySet().stream()
+                .map(entry -> new CargaEvaluadorDTO(entry.getKey(), entry.getValue()))
+                .sorted(java.util.Comparator.comparingInt(CargaEvaluadorDTO::solicitudesActivas).reversed()
+                        .thenComparing(CargaEvaluadorDTO::nombreEvaluador))
+                .toList();
+        return new IndicadoresJefaturaDTO(atrasadas, diasParaAtraso, sinEvaluador, cargas);
     }
 
     @PatchMapping("/{id}/estado")
@@ -155,4 +208,9 @@ public class SolicitudEvaluacionController {
             String comentarioEvaluador, String estadoAnalisisIa,
             java.math.BigDecimal puntuacionIa, Map<String, Object> resultadoIa) {
     }
+
+    public record IndicadoresJefaturaDTO(int solicitudesAtrasadas, int diasParaAtraso,
+            int solicitudesSinEvaluador, List<CargaEvaluadorDTO> cargaPorEvaluador) { }
+
+    public record CargaEvaluadorDTO(String nombreEvaluador, int solicitudesActivas) { }
 }

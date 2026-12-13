@@ -11,6 +11,9 @@ public interface LogEstadoSolicitudRepository
     @EntityGraph(attributePaths = "responsable")
     List<LogEstadoSolicitud> findBySolicitudIdSolicitudOrderByFechaCambioDesc(Long idSolicitud);
 
+    @EntityGraph(attributePaths = {"solicitud", "responsable", "responsable.rol"})
+    List<LogEstadoSolicitud> findAllByOrderByFechaCambioDesc();
+
     @EntityGraph(attributePaths = {"solicitud", "solicitud.candidato"})
     Optional<LogEstadoSolicitud> findWithContextByIdLogAndSolicitudIdSolicitud(Long idLog, Long idSolicitud);
 }

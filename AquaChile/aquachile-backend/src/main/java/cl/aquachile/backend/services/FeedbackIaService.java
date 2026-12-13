@@ -20,6 +20,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 public class FeedbackIaService {
@@ -34,16 +35,22 @@ public class FeedbackIaService {
     private final String apiKey;
     private final String model;
 
+    @Autowired
     public FeedbackIaService(CvStorageService storageService, ObjectMapper objectMapper,
             @Value("${ai.gemini.api-key:}") String apiKey,
             @Value("${ai.gemini.model:gemini-3.5-flash-lite}") String model) {
+        this(storageService, objectMapper, apiKey, model, RestClient.builder()
+                .baseUrl("https://generativelanguage.googleapis.com")
+                .build());
+    }
+
+    FeedbackIaService(CvStorageService storageService, ObjectMapper objectMapper,
+            String apiKey, String model, RestClient geminiClient) {
         this.storageService = storageService;
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.model = model;
-        this.geminiClient = RestClient.builder()
-                .baseUrl("https://generativelanguage.googleapis.com")
-                .build();
+        this.geminiClient = geminiClient;
     }
 
     public ResultadoAnalisis analizar(ContextoAnalisis contexto) {

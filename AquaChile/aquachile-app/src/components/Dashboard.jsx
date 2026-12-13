@@ -11,6 +11,9 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
 
   const [solicitudes, setSolicitudes] = useState([]);
   const [usuario, setUsuario] = useState(null);
+  const [indicadoresJefatura, setIndicadoresJefatura] = useState(null);
+  const [cargandoIndicadoresJefatura, setCargandoIndicadoresJefatura] = useState(false);
+  const [errorIndicadoresJefatura, setErrorIndicadoresJefatura] = useState('');
   const [actualizandoEstado, setActualizandoEstado] = useState(null);
   const [errorEstado, setErrorEstado] = useState('');
   const [estadisticasPublicas, setEstadisticasPublicas] = useState(null);
@@ -31,6 +34,8 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
   const [selectedFamilia, setSelectedFamilia] = useState('');
   const [selectedEstado, setSelectedEstado] = useState('');
   const [mostrarFinalizadas, setMostrarFinalizadas] = useState(false);
+  const [vistaSolicitudes, setVistaSolicitudes] = useState('kanban');
+  const [columnasKanbanExpandidas, setColumnasKanbanExpandidas] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [cerrandoSesion, setCerrandoSesion] = useState(false);
@@ -56,6 +61,7 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
 
   const puedeRevisarPostulaciones = usuario?.rol === 'ADMIN'
     || String(usuario?.rol || '').toUpperCase().includes('ANALISTA');
+  const esAdmin = usuario?.rol === 'ADMIN';
 
   useEffect(() => {
     const cargarSolicitudes = async () => {
@@ -95,6 +101,25 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
 
     cargarUsuario();
   }, []);
+
+  useEffect(() => {
+    if (!esAdmin) return undefined;
+    let vigente = true;
+    const cargarIndicadores = async () => {
+      try {
+        setCargandoIndicadoresJefatura(true);
+        setErrorIndicadoresJefatura('');
+        const data = await solicitudService.indicadoresJefatura();
+        if (vigente) setIndicadoresJefatura(data);
+      } catch (err) {
+        if (vigente) setErrorIndicadoresJefatura(err.message || 'No fue posible cargar los indicadores de jefatura.');
+      } finally {
+        if (vigente) setCargandoIndicadoresJefatura(false);
+      }
+    };
+    cargarIndicadores();
+    return () => { vigente = false; };
+  }, [esAdmin]);
 
   useEffect(() => {
     const cargarEstadisticasPublicas = async () => {
@@ -390,6 +415,17 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
     });
   }, [solicitudes, searchTerm, selectedFamilia, selectedEstado, mostrarFinalizadas]);
 
+  const solicitudesKanban = useMemo(() => {
+    const termino = searchTerm.trim().toLowerCase();
+    return solicitudes.filter((item) => {
+      const coincideBusqueda = [item.idSolicitud, item.nombreCandidato, item.cargo, item.familiaCargo]
+        .some((valor) => String(valor ?? '').toLowerCase().includes(termino));
+      const coincideFamilia = !selectedFamilia || item.familiaCargo === selectedFamilia;
+      const coincideEstado = !selectedEstado || item.estado === selectedEstado;
+      return coincideBusqueda && coincideFamilia && coincideEstado;
+    });
+  }, [solicitudes, searchTerm, selectedFamilia, selectedEstado]);
+
   const totalSolicitudes = solicitudes.length;
 
   const pendientes = solicitudes.filter(
@@ -403,6 +439,8 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
   const finalizadas = solicitudes.filter(
     (item) => item.estado === 'Finalizada'
   ).length;
+  const maxCargaEvaluador = Math.max(1, ...(indicadoresJefatura?.cargaPorEvaluador || [])
+    .map((item) => item.solicitudesActivas));
 
   const distribucionFamilias = useMemo(() => {
     const conteo = {};
@@ -627,6 +665,49 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
 
         </section>
 
+        {esAdmin && <section className="dashboard-management-insights" aria-labelledby="management-insights-title">
+          <div className="management-insights-heading">
+            <div>
+              <h2 id="management-insights-title">INDICADORES DE JEFATURA</h2>
+              <p>Seguimiento de atrasos y carga activa de evaluadores. Vista de solo lectura.</p>
+            </div>
+            {errorIndicadoresJefatura && <span className="management-insights-error" role="alert">No se pudieron cargar todos los indicadores: {errorIndicadoresJefatura}</span>}
+          </div>
+          <div className="management-insights-grid">
+            <article className="management-metric-card management-metric-overdue">
+              <span>Solicitudes atrasadas</span>
+              <strong>{cargandoIndicadoresJefatura ? '—' : indicadoresJefatura?.solicitudesAtrasadas ?? '—'}</strong>
+              <p>Activas con más de {indicadoresJefatura?.diasParaAtraso ?? 7} días corridos desde su ingreso.</p>
+            </article>
+            <article className="management-metric-card">
+              <span>Sin evaluador registrado</span>
+              <strong>{cargandoIndicadoresJefatura ? '—' : indicadoresJefatura?.solicitudesSinEvaluador ?? '—'}</strong>
+              <p>Solicitudes activas sin actividad registrada de un evaluador.</p>
+            </article>
+            <section className="management-workload-card" aria-labelledby="evaluator-workload-title">
+              <div className="management-workload-heading">
+                <h3 id="evaluator-workload-title">Carga activa por evaluador</h3>
+                <span>Solicitudes abiertas</span>
+              </div>
+              <p className="management-workload-note">Se atribuye cada solicitud al último evaluador que registró actividad en su bitácora.</p>
+              {cargandoIndicadoresJefatura ? <p className="management-workload-empty">Cargando carga de trabajo…</p>
+                : (indicadoresJefatura?.cargaPorEvaluador || []).length === 0
+                  ? <p className="management-workload-empty">No hay solicitudes activas con evaluador registrado.</p>
+                  : <div className="management-workload-list">
+                    {indicadoresJefatura.cargaPorEvaluador.map((item) => (
+                      <div className="management-workload-row" key={item.nombreEvaluador}>
+                        <div className="management-workload-label"><strong>{item.nombreEvaluador}</strong><span>{item.solicitudesActivas}</span></div>
+                        <div className="management-workload-track" role="progressbar" aria-label={`Solicitudes activas de ${item.nombreEvaluador}`}
+                          aria-valuemin="0" aria-valuemax={maxCargaEvaluador} aria-valuenow={item.solicitudesActivas}>
+                          <span style={{ width: `${(item.solicitudesActivas / maxCargaEvaluador) * 100}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>}
+            </section>
+          </div>
+        </section>}
+
         {/* POSTULACIONES EXTERNAS */}
         {puedeRevisarPostulaciones && <section className="dashboard-public-applications">
           <div className="dashboard-public-heading">
@@ -789,20 +870,68 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
           </div>
         </section>
 
-        {/* TABLA */}
+        {/* TABLERO DE JEFATURA / TABLA OPERATIVA */}
         <section className="dashboard-list">
 
           <div className="table-heading">
-            <h2>{mostrarFinalizadas ? 'SOLICITUDES FINALIZADAS' : 'SOLICITUDES ACTIVAS'}</h2>
+            <h2>{esAdmin && vistaSolicitudes === 'kanban' ? 'TABLERO KANBAN DE SOLICITUDES' : mostrarFinalizadas ? 'SOLICITUDES FINALIZADAS' : 'SOLICITUDES ACTIVAS'}</h2>
 
             <span>
               {loading
                 ? 'Cargando registros...'
-                : `Mostrando ${solicitudesFiltradas.length} registros`}
+                : `Mostrando ${esAdmin && vistaSolicitudes === 'kanban' ? solicitudesKanban.length : solicitudesFiltradas.length} registros`}
             </span>
           </div>
 
-          <div className="table-responsive">
+          {esAdmin && <div className="kanban-view-toggle" role="group" aria-label="Vista de solicitudes">
+            <button type="button" className={vistaSolicitudes === 'kanban' ? 'dashboard-primary-button' : 'dashboard-secondary-button'}
+              aria-pressed={vistaSolicitudes === 'kanban'} onClick={() => setVistaSolicitudes('kanban')}>Tablero Kanban</button>
+            <button type="button" className={vistaSolicitudes === 'tabla' ? 'dashboard-primary-button' : 'dashboard-secondary-button'}
+              aria-pressed={vistaSolicitudes === 'tabla'} onClick={() => setVistaSolicitudes('tabla')}>Vista de tabla</button>
+            <span className="kanban-readonly-note">Vista de jefatura · solo lectura</span>
+          </div>}
+
+          {esAdmin && vistaSolicitudes === 'kanban' && <div className="kanban-board" aria-label="Solicitudes por estado">
+            {[
+              { estado: 'Pendiente', clase: 'pending' },
+              { estado: 'En proceso', clase: 'progress' },
+              { estado: 'Finalizada', clase: 'finished' },
+            ].map(({ estado, clase }) => {
+              const tarjetas = solicitudesKanban.filter((item) => (item.estado || 'Pendiente') === estado);
+              const expandida = Boolean(columnasKanbanExpandidas[estado]);
+              const tarjetasVisibles = expandida ? tarjetas : tarjetas.slice(0, 3);
+              return <section className={`kanban-column kanban-column-${clase}`} key={estado} aria-labelledby={`kanban-${clase}`}>
+                <header className="kanban-column-heading">
+                  <h3 id={`kanban-${clase}`}>{estado}</h3>
+                  <span>{tarjetas.length}</span>
+                </header>
+                <div className="kanban-cards">
+                  {loading ? <p className="kanban-empty">Cargando solicitudes…</p> : tarjetas.length === 0
+                    ? <p className="kanban-empty">No hay solicitudes en esta etapa.</p>
+                    : tarjetasVisibles.map((item) => <article className="kanban-card" key={item.idSolicitud}>
+                      <div className="kanban-card-topline">
+                        <strong>SOL-{item.idSolicitud}</strong>
+                        <span className={`status-badge ${getBadgeStyle(estado)}`}>{estado}</span>
+                      </div>
+                      <h4>{item.nombreCandidato || 'Sin candidato'}</h4>
+                      <p className="kanban-card-role">{item.cargo || 'Cargo sin especificar'}</p>
+                      <dl>
+                        <div><dt>Familia</dt><dd>{item.familiaCargo || '—'}</dd></div>
+                        <div><dt>Fecha</dt><dd>{formatearFecha(item.fechaSolicitud)}</dd></div>
+                        {estado === 'Finalizada' && <div><dt>Resultado</dt><dd>{item.resultadoSeleccion === 'SELECCIONADO' ? 'Seleccionado' : item.resultadoSeleccion === 'NO_SELECCIONADO' ? 'No seleccionado' : 'Sin registrar'}</dd></div>}
+                      </dl>
+                    </article>)}
+                  {!loading && tarjetas.length > 3 && <button type="button" className="kanban-collapse-button"
+                    aria-expanded={expandida}
+                    onClick={() => setColumnasKanbanExpandidas((actuales) => ({ ...actuales, [estado]: !actuales[estado] }))}>
+                    {expandida ? 'Ver menos' : `Ver más (${tarjetas.length - 3})`}
+                  </button>}
+                </div>
+              </section>;
+            })}
+          </div>}
+
+          {(!esAdmin || vistaSolicitudes === 'tabla') && <div className="table-responsive">
             <table className="table dashboard-table mb-0">
 
               <thead>
@@ -1007,7 +1136,7 @@ export default function DashboardAquaChile({ onNavigateToForm }) {
 
               </tbody>
             </table>
-          </div>
+          </div>}
         </section>
 
         {/* DISTRIBUCIÓN */}

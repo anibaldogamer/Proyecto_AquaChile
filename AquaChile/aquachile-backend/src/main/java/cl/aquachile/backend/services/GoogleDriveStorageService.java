@@ -11,6 +11,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -28,18 +29,25 @@ public class GoogleDriveStorageService {
     private final String bridgeUrl;
     private final String bridgeSecret;
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(15))
-            .followRedirects(HttpClient.Redirect.NEVER)
-            .build();
+    private final HttpClient httpClient;
 
+    @Autowired
     public GoogleDriveStorageService(
             @Value("${google.drive.bridge-url:}") String bridgeUrl,
             @Value("${google.drive.bridge-secret:}") String bridgeSecret,
             ObjectMapper objectMapper) {
+        this(bridgeUrl, bridgeSecret, objectMapper, HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(15))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build());
+    }
+
+    GoogleDriveStorageService(String bridgeUrl, String bridgeSecret,
+            ObjectMapper objectMapper, HttpClient httpClient) {
         this.bridgeUrl = bridgeUrl == null ? "" : bridgeUrl.trim();
         this.bridgeSecret = bridgeSecret == null ? "" : bridgeSecret.trim();
         this.objectMapper = objectMapper;
+        this.httpClient = httpClient;
     }
 
     public boolean esRutaDrive(String ruta) {

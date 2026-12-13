@@ -234,6 +234,33 @@
   font-size: 10px;
 }
 
+/* Indicadores de jefatura en modo lectura. */
+.dashboard-management-insights { margin: 0 0 16px; padding: 16px; background: #fff; border: 1px solid var(--aqua-border); border-radius: 5px; box-shadow: 0 2px 5px rgba(16,45,70,.06); }
+.management-insights-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 13px; }
+.management-insights-heading h2 { margin: 0 0 5px; color: var(--aqua-navy); font-size: 13px; font-weight: 700; }
+.management-insights-heading p { margin: 0; color: var(--aqua-muted); font-size: 10px; }
+.management-insights-error { color: #A33A42; font-size: 10px; }
+.management-insights-grid { display: grid; grid-template-columns: minmax(145px, .8fr) minmax(145px, .8fr) minmax(280px, 2fr); gap: 11px; }
+.management-metric-card, .management-workload-card { min-width: 0; padding: 13px; border: 1px solid #E1E7EC; border-radius: 4px; background: #FAFBFC; }
+.management-metric-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.management-metric-card > span { color: #64788B; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+.management-metric-card > strong { color: var(--aqua-navy); font-size: 24px; line-height: 1.1; }
+.management-metric-card > p { margin: 0; color: var(--aqua-muted); font-size: 9px; line-height: 1.45; }
+.management-metric-overdue { border-left: 3px solid #D9922E; }
+.management-metric-overdue > strong { color: #A7650D; }
+.management-workload-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.management-workload-heading h3 { margin: 0; color: var(--aqua-navy); font-size: 11px; font-weight: 700; }
+.management-workload-heading > span { color: var(--aqua-muted); font-size: 9px; }
+.management-workload-note { margin: 5px 0 11px; color: var(--aqua-muted); font-size: 9px; }
+.management-workload-list { display: grid; gap: 9px; }
+.management-workload-row { display: grid; gap: 4px; }
+.management-workload-label { display: flex; justify-content: space-between; gap: 10px; color: var(--aqua-text); font-size: 9px; }
+.management-workload-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.management-workload-label span { font-weight: 700; }
+.management-workload-track { height: 7px; overflow: hidden; border-radius: 5px; background: #E8EDF1; }
+.management-workload-track > span { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: #278B91; }
+.management-workload-empty { margin: 12px 0 0; color: var(--aqua-muted); font-size: 10px; }
+
 /* FILTROS */
 
 .dashboard-filters {
@@ -807,7 +834,44 @@
 .selection-outcome-fieldset legend { float: none; width: auto; margin: 0; padding: 0 5px; color: var(--aqua-navy); font-size: 11px; font-weight: 700; }
 .selection-outcome-fieldset label { display: inline-flex; align-items: center; gap: 7px; color: var(--aqua-text); font-size: 11px; cursor: pointer; }
 
+/* Tablero Kanban de jefatura: tarjetas de consulta, sin controles de edición. */
+.kanban-view-toggle { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 12px 16px; border-top: 1px solid #E4E9ED; background: #fff; }
+.kanban-view-toggle .dashboard-primary-button,
+.kanban-view-toggle .dashboard-secondary-button { min-height: 34px; }
+.kanban-readonly-note { margin-left: auto; color: var(--aqua-muted); font-size: 10px; }
+.kanban-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; padding: 0 14px 16px; overflow-x: auto; }
+.kanban-column { min-width: 230px; min-height: 220px; padding: 10px; border: 1px solid var(--aqua-border); border-radius: 5px; background: #F7F9FA; }
+.kanban-column-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; padding: 2px 1px 9px; border-bottom: 2px solid var(--aqua-border); }
+.kanban-column-heading h3 { margin: 0; color: var(--aqua-navy); font-size: 12px; font-weight: 700; }
+.kanban-column-heading span { min-width: 24px; padding: 3px 7px; border-radius: 12px; background: #E8EDF1; color: var(--aqua-text); text-align: center; font-size: 10px; font-weight: 700; }
+.kanban-column-pending .kanban-column-heading { border-color: #E5B954; }
+.kanban-column-progress .kanban-column-heading { border-color: #62A5D2; }
+.kanban-column-finished .kanban-column-heading { border-color: #66B49B; }
+.kanban-cards { display: grid; gap: 9px; }
+.kanban-card { padding: 11px; border: 1px solid #E0E6EB; border-radius: 4px; background: white; box-shadow: 0 1px 3px rgba(16,45,70,.06); }
+.kanban-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.kanban-card-topline > strong { color: var(--aqua-blue); font-size: 10px; }
+.kanban-card h4 { margin: 0 0 4px; color: var(--aqua-navy); font-size: 11px; font-weight: 700; }
+.kanban-card-role { margin: 0 0 9px; color: var(--aqua-muted); font-size: 10px; }
+.kanban-card dl, .kanban-card dl div { margin: 0; }
+.kanban-card dl { display: grid; gap: 5px; }
+.kanban-card dl div { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; }
+.kanban-card dt { color: var(--aqua-muted); font-weight: 500; }
+.kanban-card dd { margin: 0; color: var(--aqua-text); text-align: right; font-weight: 600; }
+.kanban-empty { margin: 0; padding: 16px 8px; color: var(--aqua-muted); text-align: center; font-size: 10px; }
+.kanban-collapse-button { width: 100%; padding: 8px 10px; border: 1px solid var(--aqua-border); border-radius: 4px; background: #fff; color: var(--aqua-blue); font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.kanban-collapse-button:hover { border-color: var(--aqua-blue); background: #F4F8FB; }
+.kanban-collapse-button:focus-visible { outline: 2px solid var(--aqua-blue); outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .kanban-board { grid-template-columns: repeat(3, minmax(230px, 1fr)); }
+  .kanban-readonly-note { width: 100%; margin-left: 0; }
+}
+
 @media (max-width: 600px) {
+  .management-insights-grid { grid-template-columns: 1fr 1fr; }
+  .management-workload-card { grid-column: 1 / -1; }
+  .management-insights-heading { flex-direction: column; }
   .evaluation-modal-backdrop { padding: 10px; }
   .evaluation-modal { max-height: calc(100vh - 20px); padding: 18px; }
   .evaluation-modal-actions { flex-direction: column-reverse; }
