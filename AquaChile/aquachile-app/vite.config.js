@@ -7,6 +7,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     css: true,
+    coverage: {
+      reporter: ['text', 'html'],
+      thresholds: { lines: 85 },
+    },
   },
   server: {
     proxy: {

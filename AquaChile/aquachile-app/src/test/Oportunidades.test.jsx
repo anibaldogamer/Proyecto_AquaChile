@@ -94,4 +94,26 @@ describe('Oportunidades', () => {
     expect(await screen.findByRole('heading', { name: 'Formulario público' })).toBeInTheDocument();
     expect(screen.getByLabelText('Ruta actual')).toHaveTextContent('/postulacion?ofertaId=12');
   });
+
+  it('presenta el estado vacío y el rango salarial cuando solo se informa un extremo', async () => {
+    const user = userEvent.setup();
+    ofertaService.listarPublicadas.mockResolvedValue([{
+      ...ofertas[0], rentaMinima: null, rentaMaxima: 1250000,
+    }]);
+    render(<MemoryRouter><Oportunidades /></MemoryRouter>);
+    const heading = await screen.findByRole('heading', { name: 'Técnico en Acuicultura' });
+    const card = heading.closest('article');
+    await user.click(within(card).getByRole('button', { name: /ver detalles/i }));
+    expect(within(card).getByText('$1.250.000')).toBeInTheDocument();
+    await user.type(screen.getByPlaceholderText(/cargo, área o ubicación/i), 'No existe');
+    expect(screen.getByText(/no hay ofertas disponibles/i)).toBeInTheDocument();
+  });
+
+  it('muestra el error de carga cuando la API de ofertas falla', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    ofertaService.listarPublicadas.mockRejectedValue(new Error('Servicio no disponible'));
+    render(<MemoryRouter><Oportunidades /></MemoryRouter>);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Servicio no disponible');
+    expect(consoleError).not.toHaveBeenCalled();
+  });
 });

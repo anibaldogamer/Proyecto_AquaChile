@@ -97,6 +97,61 @@ class OfertaLaboralServiceTest {
         verify(repository).findAllByPublicadaTrueOrderByFechaPublicacionDescIdOfertaDesc();
     }
 
+    @Test
+    void listaOfertasDeAdministracionSoloParaAdministrador() {
+        when(repository.findAllByOrderByFechaPublicacionDescIdOfertaDesc())
+                .thenReturn(List.of(ofertaValida()));
+        assertEquals(1, service.listarAdministracion(autenticacion("ROLE_ADMIN")).size());
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+                () -> service.listarAdministracion(null)).getStatusCode().value());
+    }
+
+    @Test
+    void actualizaTodosLosCamposDeUnaOfertaExistente() {
+        OfertaLaboral actual = ofertaValida();
+        OfertaLaboral cambios = ofertaValida();
+        cambios.setCargo("Técnico de Calidad");
+        cambios.setFamiliaCargo("Planta de Proceso y Calidad");
+        cambios.setUbicacion("Quellón");
+        cambios.setModalidad("HIBRIDA");
+        cambios.setCupos(3);
+        cambios.setFunciones("Supervisar procedimientos de calidad.");
+        when(repository.findById(12L)).thenReturn(java.util.Optional.of(actual));
+        when(repository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        OfertaLaboral actualizada = service.actualizar(12L, cambios, autenticacion("ROLE_ADMIN"));
+
+        assertEquals("Técnico de Calidad", actualizada.getCargo());
+        assertEquals("Quellón", actualizada.getUbicacion());
+        assertEquals("HIBRIDA", actualizada.getModalidad());
+        assertEquals(3, actualizada.getCupos());
+        assertEquals("Supervisar procedimientos de calidad.", actualizada.getFunciones());
+        assertNotNull(actualizada.getFechaPublicacion());
+        verify(repository).save(actual);
+    }
+
+    @Test
+    void eliminaUnaOfertaYDevuelveNotFoundParaUnIdInexistente() {
+        OfertaLaboral actual = ofertaValida();
+        when(repository.findById(7L)).thenReturn(java.util.Optional.of(actual));
+        when(repository.findById(8L)).thenReturn(java.util.Optional.empty());
+
+        service.eliminar(7L, autenticacion("ROLE_ADMIN"));
+        verify(repository).delete(actual);
+        assertEquals(404, assertThrows(ResponseStatusException.class,
+                () -> service.eliminar(8L, autenticacion("ROLE_ADMIN"))).getStatusCode().value());
+    }
+
+    @Test
+    void rechazaDatosObligatoriosIncompletos() {
+        OfertaLaboral incompleta = ofertaValida();
+        incompleta.setBeneficios(" ");
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.crear(incompleta, autenticacion("ROLE_ADMIN")));
+        assertEquals(400, error.getStatusCode().value());
+        assertTrue(error.getReason().contains("campos obligatorios"));
+    }
+
     private OfertaLaboral ofertaValida() {
         OfertaLaboral oferta = new OfertaLaboral();
         oferta.setCargo("Técnico en Acuicultura");

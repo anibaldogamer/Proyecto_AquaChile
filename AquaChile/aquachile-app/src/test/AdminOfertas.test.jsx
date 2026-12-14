@@ -17,7 +17,10 @@ const catalogo = { 'Piscicultura y Alevinaje': ['Técnico en Acuicultura'] };
 
 const renderAdminOfertas = () => render(<MemoryRouter><AdminOfertas /></MemoryRouter>);
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('AdminOfertas', () => {
   beforeEach(() => {
@@ -67,5 +70,43 @@ describe('AdminOfertas', () => {
     await user.click(screen.getByRole('button', { name: 'Publicar' }));
     await waitFor(() => expect(ofertaService.cambiarPublicacion).toHaveBeenCalledWith(23, true));
     expect(await screen.findByText('Publicada')).toBeInTheDocument();
+  });
+
+  it('edita una oferta existente y refleja el cambio confirmado por la API', async () => {
+    const user = userEvent.setup();
+    ofertas = [{
+      idOferta: 24, cargo: 'Técnico en Acuicultura', familiaCargo: 'Piscicultura y Alevinaje',
+      ubicacion: 'Puerto Montt', modalidad: 'PRESENCIAL', fechaPublicacion: '2026-12-01',
+      cupos: 2, descripcion: 'Descripción existente.', funciones: 'Funciones existentes.',
+      requisitos: 'Requisitos existentes.', beneficios: 'Beneficios existentes.',
+      rentaMinima: 900000, rentaMaxima: 1200000, publicada: false,
+    }];
+    ofertaService.actualizar.mockImplementation(async (_id, data) => {
+      ofertas = [{ ...data, idOferta: 24, publicada: false }];
+    });
+    renderAdminOfertas();
+    await screen.findByRole('heading', { name: 'Ofertas laborales' });
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
+    expect(screen.getByRole('heading', { name: 'Editar oferta' })).toBeInTheDocument();
+    await user.clear(screen.getByLabelText(/ubicación/i));
+    await user.type(screen.getByLabelText(/ubicación/i), 'Quellón, Los Lagos');
+    await user.click(screen.getByRole('button', { name: /guardar borrador/i }));
+    await waitFor(() => expect(ofertaService.actualizar).toHaveBeenCalledWith(24, expect.objectContaining({
+      ubicacion: 'Quellón, Los Lagos', cupos: 2, rentaMinima: 900000, rentaMaxima: 1200000,
+    })));
+    expect(await screen.findByRole('status')).toHaveTextContent('Oferta actualizada.');
+  });
+
+  it('muestra un error cuando falla el cambio de publicación', async () => {
+    const user = userEvent.setup();
+    ofertas = [{
+      idOferta: 25, cargo: 'Técnico en Acuicultura', familiaCargo: 'Piscicultura y Alevinaje',
+      ubicacion: 'Puerto Montt', modalidad: 'PRESENCIAL', fechaPublicacion: '2026-12-01',
+      cupos: 1, rentaMinima: null, rentaMaxima: null, publicada: false,
+    }];
+    ofertaService.cambiarPublicacion.mockRejectedValue(new Error('No se pudo publicar'));
+    renderAdminOfertas();
+    await user.click(await screen.findByRole('button', { name: 'Publicar' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo publicar');
   });
 });
